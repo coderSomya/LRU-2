@@ -5,13 +5,14 @@
 #include <random>
 #include <cstdint>
 #include <iterator>
+#include <atomic>
 
 template<typename K, typename V>
 struct Shard {
     std::unordered_map<K, V> cache;
     std::unordered_map<K, uint32_t> timestamps;
 
-    uint32_t counter = 0;
+    std::atomic<uint32_t> counter{0};
     std::mutex mtx;
 
     void evict_one() {

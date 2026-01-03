@@ -28,9 +28,9 @@ class LRU {
             auto& shard = shards[shard_index(key)];
             std::lock_guard<std::mutex> lock(shard.mtx);
 
-            shard.counter++;
             shard.cache[key] = value;
-            shard.timestamps[key] = shard.counter;
+            uint32_t ts = shard.counter.fetch_add(1, std::memory_order_relaxed) + 1;
+            shard.timestamps[key] = ts;
 
             if (shard.cache.size() > capacity_per_shard) {
                 shard.evict_one();
@@ -46,8 +46,10 @@ class LRU {
                 return std::nullopt;
             }
 
-            shard.counter++;
-            shard.timestamps[key] = shard.counter;
+            uint32_t ts =
+                shard.counter.fetch_add(1, std::memory_order_relaxed) + 1;
+            shard.timestamps[key] = ts;
+            
             return it->second;
         }
 

@@ -121,7 +121,7 @@ void benchmark(){
 }
 
 int main() {
-    benchmark();
+    test();
 
     return 0;
 }
